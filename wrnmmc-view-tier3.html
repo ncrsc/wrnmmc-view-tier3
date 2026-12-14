@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Tier 3 View</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f2f4f7;
+        --surface: #ffffff;
+        --ink: #16202e;
+        --muted: #5b6b7d;
+        --line: #d9e0e8;
+        --navy: #14365e;
+        --navy-hover: #0f2b4b;
+        --accent: #0e7c86;
+        --error-bg: #fdf0ef;
+        --error-line: #e5b4b0;
+        --error-ink: #8c2b24;
+        --radius: 10px;
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 28px 20px 48px;
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--navy);
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input[type="password"],
+      input[type="date"],
+      input[type="search"] {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: var(--accent);
+      }
+      button {
+        min-height: 42px;
+        padding: 9px 22px;
+        font: inherit;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .btn-primary { background: var(--navy); color: #fff; }
+      .btn-primary:hover:not(:disabled) { background: var(--navy-hover); }
+      .btn-primary:disabled { opacity: 0.55; cursor: default; }
+      .btn-quiet {
+        background: #fff;
+        color: var(--navy);
+        border-color: var(--line);
+      }
+      .btn-quiet:hover { border-color: var(--navy); }
+      .token-row {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+      }
+      .token-row .field { flex: 1 1 auto; min-width: 0; }
+      .filter-row {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+      }
+      .filter-row .field-date { flex: 0 1 200px; }
+      .filter-row .field-search { flex: 1 1 240px; min-width: 0; }
+      .message {
+        display: none;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        font-size: 0.9375rem;
+      }
+      .message.show { display: block; }
+      .message.error {
+        background: var(--error-bg);
+        border: 1px solid var(--error-line);
+        color: var(--error-ink);
+      }
+      .totals {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .total {
+        flex: 1 1 180px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+      }
+      .total .total-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .total .total-value {
+        font-size: 1.625rem;
+        font-weight: 700;
+        color: var(--navy);
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+      }
+      .table-panel { padding: 0; overflow: hidden; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+      }
+      thead th {
+        text-align: left;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--navy);
+        padding: 11px 14px;
+      }
+      tbody td {
+        padding: 11px 14px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      tbody tr:nth-child(even) { background: #f7f9fb; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      td.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      td.date { white-space: nowrap; }
+      .empty {
+        padding: 36px 18px;
+        text-align: center;
+        color: var(--muted);
+      }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 20px 14px 40px; }
+        .token-row { flex-direction: column; align-items: stretch; }
+        .filter-row .field-date,
+        .filter-row .field-search { flex: 1 1 100%; }
+        .filter-row .btn-quiet { width: 100%; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tbody tr {
+          padding: 10px 14px;
+          border-top: 1px solid var(--line);
+        }
+        tbody tr:first-child { border-top: none; }
+        tbody td {
+          border-top: none;
+          padding: 3px 0;
+          display: flex;
+          gap: 12px;
+          justify-content: space-between;
+        }
+        tbody td::before {
+          content: attr(data-label);
+          font-size: 0.8125rem;
+          font-weight: 600;
+          color: var(--muted);
+          flex: 0 0 104px;
+        }
+        td.num { text-align: left; }
+        td.date, td.time { white-space: normal; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Tier 3</h1>
+
+      <form class="panel" id="loadForm" novalidate>
+        <div class="token-row">
+          <div class="field">
+            <label for="token">Access Token</label>
+            <input type="password" id="token" autocomplete="off" spellcheck="false" />
+          </div>
+          <button type="submit" class="btn-primary" id="loadBtn">Load</button>
+        </div>
+      </form>
+
+      <div class="message error" id="message" role="alert" aria-live="assertive"></div>
+
+      <div class="panel">
+        <div class="filter-row">
+          <div class="field-date">
+            <label for="dateFilter">Date</label>
+            <input type="date" id="dateFilter" />
+          </div>
+          <div class="field-search">
+            <label for="programSearch">Program Name</label>
+            <input type="search" id="programSearch" autocomplete="off" />
+          </div>
+          <button type="button" class="btn-quiet" id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <div class="totals">
+        <div class="total">
+          <div class="total-label">Total Events</div>
+          <div class="total-value" id="totalEvents">0</div>
+        </div>
+        <div class="total">
+          <div class="total-label">Total Event Hours</div>
+          <div class="total-value" id="totalHours">0</div>
+        </div>
+      </div>
+
+      <div class="panel table-panel">
+        <table id="recordsTable" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Program Name</th>
+              <th scope="col">Start Time</th>
+              <th scope="col">End Time</th>
+              <th scope="col" class="num">Event Hours</th>
+              <th scope="col">Locations</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState">No records loaded.</div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var API_URL = "https://api.github.com/repos/ncrsc/wrnmmc-data-tier3/contents/tier3.json";
+        var TOKEN_KEY = "tier3-view-token";
+
+        var tokenInput = document.getElementById("token");
+        var loadBtn = document.getElementById("loadBtn");
+        var loadForm = document.getElementById("loadForm");
+        var messageBox = document.getElementById("message");
+        var dateFilter = document.getElementById("dateFilter");
+        var programSearch = document.getElementById("programSearch");
+        var clearBtn = document.getElementById("clearBtn");
+        var totalEvents = document.getElementById("totalEvents");
+        var totalHours = document.getElementById("totalHours");
+        var table = document.getElementById("recordsTable");
+        var tbody = document.getElementById("recordsBody");
+        var emptyState = document.getElementById("emptyState");
+
+        var records = [];
+        var loaded = false;
+
+        try {
+          var saved = window.localStorage.getItem(TOKEN_KEY);
+          if (saved) tokenInput.value = saved;
+        } catch (e) {
+          /* Storage unavailable; the token can still be entered and used. */
+        }
+
+        function showError(text) {
+          messageBox.textContent = text;
+          messageBox.className = "message error show";
+        }
+
+        function clearError() {
+          messageBox.textContent = "";
+          messageBox.className = "message error";
+        }
+
+        function formatHours(value) {
+          var n = Math.round(value * 100) / 100;
+          return String(n);
+        }
+
+        function formatDate(value) {
+          var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
+          if (!m) return value || "";
+          var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          if (isNaN(d.getTime())) return value;
+          return d.toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+          });
+        }
+
+        function formatTime(value) {
+          var m = /^(\d{1,2}):(\d{2})/.exec(value || "");
+          if (!m) return value || "";
+          var h = Number(m[1]);
+          var suffix = h >= 12 ? "PM" : "AM";
+          var h12 = h % 12;
+          if (h12 === 0) h12 = 12;
+          return h12 + ":" + m[2] + " " + suffix;
+        }
+
+        function computeHours(startTime, endTime) {
+          var s = /^(\d{1,2}):(\d{2})/.exec(startTime || "");
+          var e = /^(\d{1,2}):(\d{2})/.exec(endTime || "");
+          if (!s || !e) return 0;
+          var start = Number(s[1]) * 60 + Number(s[2]);
+          var end = Number(e[1]) * 60 + Number(e[2]);
+          if (end < start) end += 24 * 60;
+          return (end - start) / 60;
+        }
+
+        function normalize(raw) {
+          var hours = Number(raw.eventHours);
+          if (!isFinite(hours)) hours = computeHours(raw.startTime, raw.endTime);
+          return {
+            date: raw.date != null ? String(raw.date) : "",
+            programName: raw.programName != null ? String(raw.programName) : "",
+            startTime: raw.startTime != null ? String(raw.startTime) : "",
+            endTime: raw.endTime != null ? String(raw.endTime) : "",
+            eventHours: hours,
+            locations: Array.isArray(raw.locations)
+              ? raw.locations.map(function (loc) { return String(loc); })
+              : []
+          };
+        }
+
+        function extractRecords(data) {
+          if (Array.isArray(data)) return data;
+          if (data && Array.isArray(data.records)) return data.records;
+          if (data && Array.isArray(data.events)) return data.events;
+          if (data && Array.isArray(data.data)) return data.data;
+          return null;
+        }
+
+        function shownRecords() {
+          var date = dateFilter.value;
+          var query = programSearch.value.trim().toLowerCase();
+          return records.filter(function (r) {
+            if (date && r.date.slice(0, 10) !== date) return false;
+            if (query && r.programName.toLowerCase().indexOf(query) === -1) return false;
+            return true;
+          });
+        }
+
+        function addCell(row, label, text, className) {
+          var td = document.createElement("td");
+          td.setAttribute("data-label", label);
+          if (className) td.className = className;
+          td.textContent = text;
+          row.appendChild(td);
+        }
+
+        function render() {
+          var shown = shownRecords();
+
+          var hours = 0;
+          shown.forEach(function (r) { hours += r.eventHours; });
+          totalEvents.textContent = String(shown.length);
+          totalHours.textContent = formatHours(hours);
+
+          tbody.textContent = "";
+
+          if (!loaded) {
+            table.hidden = true;
+            emptyState.hidden = false;
+            emptyState.textContent = "No records loaded.";
+            return;
+          }
+          if (shown.length === 0) {
+            table.hidden = true;
+            emptyState.hidden = false;
+            emptyState.textContent = records.length === 0
+              ? "No records found."
+              : "No records match the current filter.";
+            return;
+          }
+
+          shown.forEach(function (r) {
+            var row = document.createElement("tr");
+            addCell(row, "Date", formatDate(r.date), "date");
+            addCell(row, "Program Name", r.programName, "");
+            addCell(row, "Start Time", formatTime(r.startTime), "time");
+            addCell(row, "End Time", formatTime(r.endTime), "time");
+            addCell(row, "Event Hours", formatHours(r.eventHours), "num");
+            addCell(row, "Locations", r.locations.join(", "), "");
+            tbody.appendChild(row);
+          });
+
+          emptyState.hidden = true;
+          table.hidden = false;
+        }
+
+        function decodeContent(base64) {
+          var binary = window.atob(base64.replace(/\s/g, ""));
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+
+        function load() {
+          var token = tokenInput.value.trim();
+          clearError();
+
+          if (!token) {
+            showError("Enter an access token.");
+            tokenInput.focus();
+            return;
+          }
+
+          var storageFailed = false;
+          try {
+            window.localStorage.setItem(TOKEN_KEY, token);
+          } catch (e) {
+            storageFailed = true;
+          }
+
+          loadBtn.disabled = true;
+          loadBtn.textContent = "Loading…";
+
+          fetch(API_URL, {
+            method: "GET",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token,
+              "X-GitHub-Api-Version": "2022-11-28"
+            }
+          })
+            .then(function (response) {
+              if (response.status === 401 || response.status === 403) {
+                throw new Error("Access was denied. Check the token and try again.");
+              }
+              if (response.status === 404) {
+                throw new Error("The data file could not be found.");
+              }
+              if (!response.ok) {
+                throw new Error("Could not load records (error " + response.status + ").");
+              }
+              return response.json();
+            })
+            .then(function (payload) {
+              if (!payload || typeof payload.content !== "string") {
+                throw new Error("The data file is not in the expected format.");
+              }
+              var parsed;
+              try {
+                parsed = JSON.parse(decodeContent(payload.content));
+              } catch (e) {
+                throw new Error("The data file could not be read.");
+              }
+              var list = extractRecords(parsed);
+              if (list === null) {
+                throw new Error("The data file is not in the expected format.");
+              }
+
+              var valid = [];
+              var skipped = 0;
+              list.forEach(function (item) {
+                if (item && typeof item === "object") {
+                  valid.push(normalize(item));
+                } else {
+                  skipped++;
+                }
+              });
+
+              valid.sort(function (a, b) {
+                if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+                if (a.startTime !== b.startTime) return a.startTime < b.startTime ? -1 : 1;
+                return 0;
+              });
+
+              records = valid;
+              loaded = true;
+              render();
+
+              var notes = [];
+              if (skipped > 0) {
+                notes.push(skipped + (skipped === 1 ? " record" : " records") +
+                  " in the data file could not be read and " +
+                  (skipped === 1 ? "was" : "were") + " not shown.");
+              }
+              if (storageFailed) {
+                notes.push("The token could not be saved in this browser.");
+              }
+              if (notes.length) showError(notes.join(" "));
+            })
+            .catch(function (err) {
+              if (err instanceof TypeError) {
+                showError("Could not load records. Check your connection and try again.");
+              } else {
+                showError(err && err.message ? err.message : "Could not load records.");
+              }
+            })
+            .then(function () {
+              loadBtn.disabled = false;
+              loadBtn.textContent = "Load";
+            });
+        }
+
+        loadForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          load();
+        });
+
+        dateFilter.addEventListener("change", render);
+        dateFilter.addEventListener("input", render);
+        programSearch.addEventListener("input", render);
+
+        clearBtn.addEventListener("click", function () {
+          dateFilter.value = "";
+          programSearch.value = "";
+          render();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
